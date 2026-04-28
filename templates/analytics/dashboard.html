@@ -1,0 +1,94 @@
+{% extends 'analytics/base.html' %}
+{% block title %}Dashboard – Crypto Analytics{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">📊 Crypto Market Dashboard</h1>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <span class="stat-label">Всего трейдеров</span>
+    <span class="stat-value" style="color:var(--accent)">{{ total_traders }}</span>
+    <span class="stat-sub">{{ active_traders }} активных</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Транзакций</span>
+    <span class="stat-value" style="color:var(--purple)">{{ total_tx }}</span>
+    <span class="stat-sub">всего в базе</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Объём торгов</span>
+    <span class="stat-value" style="color:var(--yellow)">${{ total_volume }}</span>
+    <span class="stat-sub">суммарно</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Успешных сделок</span>
+    <span class="stat-value" style="color:var(--green)">{{ success_pct }}%</span>
+    <span class="stat-sub">от всех транзакций</span>
+  </div>
+</div>
+
+<div class="charts-grid" style="margin-bottom:1.5rem">
+  <div class="chart-box chart-full">
+    <div style="font-size:.85rem;color:var(--muted);margin-bottom:.5rem;">📈 LINE CHART — Динамика цены BTC + 30-дневная скользящая средняя</div>
+    {% if chart1 %}<img src="data:image/png;base64,{{ chart1 }}" alt="line">{% endif %}
+  </div>
+  <div class="chart-box">
+    <div style="font-size:.85rem;color:var(--muted);margin-bottom:.5rem;">📊 BAR CHART — Объём торгов по активам</div>
+    {% if chart2 %}<img src="data:image/png;base64,{{ chart2 }}" alt="bar">{% endif %}
+  </div>
+  <div class="chart-box">
+    <div style="font-size:.85rem;color:var(--muted);margin-bottom:.5rem;">🥧 PIE CHART — Распределение статусов транзакций</div>
+    {% if chart3 %}<img src="data:image/png;base64,{{ chart3 }}" alt="pie">{% endif %}
+  </div>
+  <div class="chart-box">
+    <div style="font-size:.85rem;color:var(--muted);margin-bottom:.5rem;">🔵 SCATTER PLOT — Цена vs Количество транзакций</div>
+    {% if chart4 %}<img src="data:image/png;base64,{{ chart4 }}" alt="scatter">{% endif %}
+  </div>
+  <div class="chart-box">
+    <div style="font-size:.85rem;color:var(--muted);margin-bottom:.5rem;">📉 HISTOGRAM — Распределение цен закрытия</div>
+    {% if chart5 %}<img src="data:image/png;base64,{{ chart5 }}" alt="hist">{% endif %}
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+  <div class="card">
+    <h3 style="margin-bottom:1rem;font-size:1rem;">🕐 Последние транзакции</h3>
+    <table>
+      <thead><tr><th>Трейдер</th><th>Актив</th><th>Цена</th><th>Статус</th></tr></thead>
+      <tbody>
+        {% for tx in recent_tx %}
+        <tr>
+          <td><a href="/traders/{{ tx.trader.id }}/">{{ tx.trader.name|truncatechars:18 }}</a></td>
+          <td><span class="badge badge-blue">{{ tx.asset.ticker }}</span></td>
+          <td>${{ tx.close_price }}</td>
+          <td>
+            {% if tx.status == 'Success' %}<span class="badge badge-green">✓ Success</span>
+            {% elif tx.status == 'Pending' %}<span class="badge badge-yellow">⏳ Pending</span>
+            {% else %}<span class="badge badge-red">✗ Failed</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom:1rem;font-size:1rem;">🏆 Топ трейдеры по объёму</h3>
+    <table>
+      <thead><tr><th>#</th><th>Трейдер</th><th>Объём</th><th>Сделок</th></tr></thead>
+      <tbody>
+        {# Исправленный блок: один чистый цикл с использованием forloop.counter #}
+        {% for t in top_traders %}
+        <tr>
+          <td style="color:var(--yellow);font-weight:700">{{ forloop.counter }}</td>
+          <td>{{ t.trader__name|truncatechars:20 }}</td>
+          <td style="color:var(--green)">${{ t.vol|floatformat:0 }}</td>
+          <td style="color:var(--muted)">{{ t.cnt }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

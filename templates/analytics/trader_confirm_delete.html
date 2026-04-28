@@ -1,0 +1,18 @@
+{% extends 'analytics/base.html' %}
+{% block title %}Удалить трейдера{% endblock %}
+{% block content %}
+<div style="max-width:460px;margin:0 auto">
+  <div class="card" style="text-align:center;padding:2.5rem">
+    <div style="font-size:3rem;margin-bottom:1rem">⚠️</div>
+    <h2 style="margin-bottom:.5rem">Удалить трейдера?</h2>
+    <p style="color:var(--muted);margin-bottom:2rem">
+      <strong style="color:var(--text)">{{ trader.name }}</strong> и все его транзакции будут удалены безвозвратно.
+    </p>
+    <form method="post" style="display:flex;gap:.75rem;justify-content:center">
+      {% csrf_token %}
+      <button class="btn btn-danger" type="submit">🗑 Да, удалить</button>
+      <a href="/traders/{{ trader.id }}/" class="btn btn-secondary">Отмена</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

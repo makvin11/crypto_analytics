@@ -1,0 +1,73 @@
+{% extends 'analytics/base.html' %}
+{% block title %}{{ trader.name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <a href="/traders/" style="color:var(--muted);font-size:.85rem">← Все трейдеры</a>
+    <h1 class="page-title" style="margin-top:.25rem">{{ trader.name }}</h1>
+  </div>
+  <div style="display:flex;gap:.5rem">
+    <a href="/traders/{{ trader.id }}/edit/" class="btn btn-primary">✏️ Редактировать</a>
+    <a href="/traders/{{ trader.id }}/delete/" class="btn btn-danger">🗑 Удалить</a>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:320px 1fr;gap:1.25rem;margin-bottom:1.5rem">
+  <div class="card">
+    <h3 style="margin-bottom:1rem;font-size:.95rem;color:var(--muted)">ПРОФИЛЬ</h3>
+    <div style="display:flex;flex-direction:column;gap:.75rem">
+      <div><div style="font-size:.75rem;color:var(--muted)">EMAIL</div><div>{{ trader.email }}</div></div>
+      <div><div style="font-size:.75rem;color:var(--muted)">СТРАНА</div><div>{{ trader.country }}</div></div>
+      <div><div style="font-size:.75rem;color:var(--muted)">БАЛАНС</div>
+        <div style="font-size:1.3rem;font-weight:700;color:var(--green)">${{ trader.balance_usd }}</div></div>
+      <div><div style="font-size:.75rem;color:var(--muted)">СТАТУС</div>
+        {% if trader.is_active %}<span class="badge badge-green">● Активен</span>
+        {% else %}<span class="badge badge-red">● Неактивен</span>{% endif %}
+      </div>
+      <div><div style="font-size:.75rem;color:var(--muted)">ДАТА РЕГИСТРАЦИИ</div><div>{{ trader.registered_at }}</div></div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem">
+    <div class="stat-card">
+      <span class="stat-label">Всего сделок</span>
+      <span class="stat-value" style="color:var(--accent)">{{ stats.tx_count }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Общий объём</span>
+      <span class="stat-value" style="color:var(--yellow);font-size:1.3rem">${{ stats.total_vol|floatformat:0 }}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Средняя цена</span>
+      <span class="stat-value" style="color:var(--purple);font-size:1.3rem">${{ stats.avg_price|floatformat:2 }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="padding:0;overflow:hidden">
+  <div style="padding:1rem 1.25rem;border-bottom:1px solid var(--border);font-weight:600">
+    📋 Последние транзакции
+  </div>
+  <table>
+    <thead>
+      <tr><th>Дата</th><th>Актив</th><th>Тип</th><th>Цена</th><th>Объём</th><th>Изм. %</th><th>Статус</th></tr>
+    </thead>
+    <tbody>
+      {% for tx in txs %}
+      <tr>
+        <td style="color:var(--muted);font-size:.82rem">{{ tx.dt|date:"d.m.Y" }}</td>
+        <td><span class="badge badge-blue">{{ tx.asset.ticker }}</span></td>
+        <td>{% if tx.tx_type == 'Buy' %}<span style="color:var(--green)">▲ Buy</span>
+            {% else %}<span style="color:var(--red)">▼ Sell</span>{% endif %}</td>
+        <td>${{ tx.close_price }}</td>
+        <td>${{ tx.volume|floatformat:0 }}</td>
+        <td {% if tx.daily_change > 0 %}style="color:var(--green)"{% else %}style="color:var(--red)"{% endif %}>
+          {{ tx.daily_change }}%</td>
+        <td>{% if tx.status == 'Success' %}<span class="badge badge-green">✓</span>
+            {% elif tx.status == 'Pending' %}<span class="badge badge-yellow">⏳</span>
+            {% else %}<span class="badge badge-red">✗</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
